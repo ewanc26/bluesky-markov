@@ -20,12 +20,10 @@ use tracing::debug;
 pub fn clean_content(content: &str) -> String {
     debug!("Original content: {}", content);
 
-    // Step 1: strip any HTML markup that might be mixed into the text
     let re_html = Regex::new(r"<[^<]+?>").unwrap();
     let cleaned = re_html.replace_all(content, "");
     debug!("After removing HTML tags: {}", cleaned);
 
-    // Step 2: resolve HTML entities to their character equivalents
     let cleaned = decode_html_entities(&cleaned);
     debug!("After decoding HTML entities: {}", cleaned);
 
@@ -35,12 +33,10 @@ pub fn clean_content(content: &str) -> String {
     let cleaned = domain_regex.replace_all(&cleaned, "");
     debug!("After removing usernames: {}", cleaned);
 
-    // Step 4: keep only word characters, whitespace, and standard sentence punctuation
     let re_special = Regex::new(r"[^\w\s.,!?;:]").unwrap();
     let cleaned = re_special.replace_all(&cleaned, "");
     debug!("After removing special characters: {}", cleaned);
 
-    // Step 5: drop colon-enclosed tokens (:joy:, :thinking:, etc.)
     let re_colons = Regex::new(r":\w+:").unwrap();
     let cleaned = re_colons.replace_all(&cleaned, "");
     debug!("After removing words enclosed with colons: {}", cleaned);

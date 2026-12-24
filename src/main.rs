@@ -19,8 +19,6 @@ use tracing_subscriber::{fmt, prelude::*, EnvFilter};
 use atrium_api::app::bsky::feed::post::RecordData;
 use atrium_api::types::string::Datetime;
 
-// ─── Logging & Init ──────────────────────────────────────────────────
-
 #[tokio::main]
 async fn main() -> Result<()> {
     // Rolling daily logs under `log/` — survives container restarts
@@ -45,8 +43,6 @@ async fn main() -> Result<()> {
     info!("NEW EXECUTION OF APPLICATION");
     println!("Bluesky Markov Bot started.");
 
-    // ─── Env Config ────────────────────────────────────────────────
-
     dotenv().ok();
 
     let source_handle = env::var("SOURCE_HANDLE").context("SOURCE_HANDLE not set")?;
@@ -61,7 +57,6 @@ async fn main() -> Result<()> {
         source_handle, destination_handle, char_limit
     );
 
-    // ─── Auth ──────────────────────────────────────────────────────
     // Two separate agents: read-only on source, write-only on destination.
     // App passwords keep the blast radius contained if one is leaked.
 
@@ -73,7 +68,6 @@ async fn main() -> Result<()> {
     #[allow(unused_assignments)]
     let mut markov_chain_opt: Option<markov::Chain<String>> = None;
 
-    // ─── Main Loop ─────────────────────────────────────────────────
     // Fetch source posts, rebuild the chain, generate and post, then
     // sleep for a random interval (30 min–3 hours) to avoid bot patterns.
 
