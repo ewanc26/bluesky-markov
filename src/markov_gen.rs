@@ -4,6 +4,7 @@
 //! → feed into a `markov::Chain` → generate a string capped at `char_limit`.
 
 use bsky_sdk::BskyAgent;
+use unicode_segmentation::UnicodeSegmentation;
 use crate::clean::clean_content;
 use atrium_api::types::string::Did;
 use markov::Chain;
@@ -76,9 +77,34 @@ pub fn generate_text(chain: &Chain<String>, char_limit: usize) -> String {
     }
 
     let mut result = generated;
-    if result.len() > char_limit {
-        result.truncate(char_limit);
+    // Bluesky counts graphemes; cutting at one also cannot split a character.
+    if let Some((cut, _)) = result.grapheme_indices(true).nth(char_limit) {
+        result.truncate(cut);
     }
     debug!("Generated Text: {}", result);
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{generate_text, refresh_dataset};
+
+    /// A one-word corpus makes the chain's output deterministic.
+    fn generate(word: &str, limit: usize) -> String {
+        generate_text(&refresh_dataset(vec![word.to_string()]), limit)
+    }
+
+    #[test]
+    fn a_long_post_is_cut_between_graphemes() {
+        for unit in ["é", "e\u{301}", "ß", "漢"] {
+            let word = format!("a{}", unit.repeat(20));
+            assert_eq!(generate(&word, 10), format!("a{}", unit.repeat(9)), "{unit}");
+        }
+    }
+
+    #[test]
+    fn the_limit_counts_graphemes_not_bytes() {
+        let word = "é".repeat(10);
+        assert_eq!(generate(&word, 10), word);
+    }
 }
