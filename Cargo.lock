@@ -89,6 +89,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "atrium-api"
+version = "0.27.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "18aa39111af7d91ef18f3c37ca2377b392ac9319c7471c25f9f0b51afa1518a3"
+dependencies = [
+ "atrium-common",
+ "atrium-xrpc",
+ "base64 0.22.1",
+ "chrono",
+ "http",
+ "ipld-core",
+ "langtag",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "trait-variant",
+]
+
+[[package]]
 name = "atrium-common"
 version = "0.1.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -195,7 +216,7 @@ name = "bluesky-markov"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "atrium-api",
+ "atrium-api 0.27.0",
  "bsky-sdk",
  "chrono",
  "dotenvy",
@@ -220,7 +241,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "004fd2f1c4c074449e6457ed632f597ead676181324893fb80f81e071a85d54c"
 dependencies = [
  "anyhow",
- "atrium-api",
+ "atrium-api 0.26.0",
  "atrium-xrpc-client",
  "chrono",
  "psl",
